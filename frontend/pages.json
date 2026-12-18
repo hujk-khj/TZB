@@ -1,0 +1,92 @@
+{
+  "pages": [
+    {
+      "path": "pages/dashboard/index",
+      "style": {
+        "navigationBarTitleText": "乡邻守护",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/alerts/index",
+      "style": {
+        "navigationBarTitleText": "风险预警"
+      }
+    },
+    {
+      "path": "pages/medicine/index",
+      "style": {
+        "navigationBarTitleText": "服药管理"
+      }
+    },
+    {
+      "path": "pages/kids/index",
+      "style": {
+        "navigationBarTitleText": "儿童关怀"
+      }
+    },
+    {
+      "path": "pages/records/index",
+      "style": {
+        "navigationBarTitleText": "健康档案"
+      }
+    },
+    {
+      "path": "pages/analytics/index",
+      "style": {
+        "navigationBarTitleText": "统计看板"
+      }
+    },
+    {
+      "path": "pages/permissions/index",
+      "style": {
+        "navigationBarTitleText": "权限管理"
+      }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "white",
+    "navigationBarBackgroundColor": "#082f31",
+    "navigationBarTitleText": "乡邻守护",
+    "backgroundColor": "#f3f7f8",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#8fa4a8",
+    "selectedColor": "#0f9d8a",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/dashboard/index",
+        "text": "总览",
+        "iconPath": "static/tabbar/home.png",
+        "selectedIconPath": "static/tabbar/home-active.png"
+      },
+      {
+        "pagePath": "pages/alerts/index",
+        "text": "预警",
+        "iconPath": "static/tabbar/alert.png",
+        "selectedIconPath": "static/tabbar/alert-active.png"
+      },
+      {
+        "pagePath": "pages/medicine/index",
+        "text": "服药",
+        "iconPath": "static/tabbar/pill.png",
+        "selectedIconPath": "static/tabbar/pill-active.png"
+      },
+      {
+        "pagePath": "pages/kids/index",
+        "text": "关怀",
+        "iconPath": "static/tabbar/care.png",
+        "selectedIconPath": "static/tabbar/care-active.png"
+      },
+      {
+        "pagePath": "pages/records/index",
+        "text": "档案",
+        "iconPath": "static/tabbar/file.png",
+        "selectedIconPath": "static/tabbar/file-active.png"
+      }
+    ]
+  }
+}
