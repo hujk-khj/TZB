@@ -1,0 +1,107 @@
+.sheet-close[data-v-13db6e14] {
+  font-size: 0.9375rem;
+  color: #a2b3b7;
+  padding: 0.125rem 0 0.125rem 0.625rem;
+}
+.radio[data-v-13db6e14] {
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+  border: 0.0625rem solid #d5e2e4;
+  margin-left: 0.5rem;
+}
+.radio-on[data-v-13db6e14] {
+  border-color: #0f9d8a;
+  background-color: #0f9d8a;
+  box-shadow: inset 0 0 0 0.25rem #ffffff;
+}
+
+
+.tip-bar {
+  margin-top: 0.625rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.625rem;
+  font-size: 0.65625rem;
+  color: #0b6b60;
+  background-color: #eafaf6;
+  border: 0.03125rem solid #cdf1e8;
+}
+.role-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-top: 0.1875rem;
+}
+.role-card {
+  width: 10.65625rem;
+  margin-top: 0.5rem;
+  padding: 0.6875rem;
+  background-color: #ffffff;
+  border: 0.03125rem solid #e9f0f1;
+  border-radius: 0.75rem;
+}
+.role-count {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: #0f9d8a;
+}
+.matrix {
+  margin-top: 0.5625rem;
+  border: 0.03125rem solid #eef5f5;
+  border-radius: 0.5625rem;
+  overflow: hidden;
+}
+.matrix-row {
+  display: flex;
+  align-items: center;
+  background-color: #ffffff;
+  border-bottom: 0.03125rem solid #f3f8f8;
+}
+.matrix-row:last-child {
+  border-bottom: 0;
+}
+.matrix-head {
+  background-color: #f6fbfb;
+}
+.matrix-cell {
+  width: 16.5%;
+  padding: 0.5rem 0.125rem;
+  text-align: center;
+  font-size: 0.59375rem;
+  color: #5b7378;
+}
+.cell-module {
+  width: 34%;
+  text-align: left;
+  padding-left: 0.5rem;
+  color: #0f2830;
+  font-weight: 600;
+}
+.cell-write {
+  color: #0f8a5e;
+  font-weight: 600;
+}
+.cell-none {
+  color: #b6c6c9;
+}
+.audit-item {
+  display: flex;
+  align-items: flex-start;
+  padding: 0.625rem 0;
+  border-bottom: 0.03125rem solid #f1f6f7;
+}
+.audit-item:last-child {
+  border-bottom: 0;
+}
+.audit-dot {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  margin: 0.375rem 0.4375rem 0 0.125rem;
+  background-color: #0f9d8a;
+}
+.audit-time {
+  font-size: 0.5625rem;
+  color: #a2b3b7;
+  margin-left: 0.3125rem;
+}

@@ -1,0 +1,35 @@
+.sheet-close[data-v-13db6e14] {
+  font-size: 0.9375rem;
+  color: #a2b3b7;
+  padding: 0.125rem 0 0.125rem 0.625rem;
+}
+.radio[data-v-13db6e14] {
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+  border: 0.0625rem solid #d5e2e4;
+  margin-left: 0.5rem;
+}
+.radio-on[data-v-13db6e14] {
+  border-color: #0f9d8a;
+  background-color: #0f9d8a;
+  box-shadow: inset 0 0 0 0.25rem #ffffff;
+}
+
+
+/* 总览页局部样式 */
+.dose-row {
+  display: flex;
+  align-items: center;
+  padding: 0.625rem 0;
+  border-bottom: 0.03125rem solid #f1f6f7;
+}
+.dose-row:last-child {
+  border-bottom: 0;
+}
+.dose-time {
+  width: 3rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #0f2830;
+}
