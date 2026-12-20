@@ -244,7 +244,7 @@ router.get('/medications/plans', asyncHlp(async (req, res) => {
   const adherence = { rate: total ? Math.round((taken / total) * 100) : 0, taken, total };
 
   const dupPlan = rows.find(r => r.duplicate_gap);
-  const duplicateWarning = dupPlan ? { drug: dupPlan.drug, gap: dupPlan.duplicate_gap } : null;
+  const duplicateWarning = dupPlan ? { planId: dupPlan.id, drug: dupPlan.drug, gap: dupPlan.duplicate_gap } : null;
 
   ok(res, {
     date: usedDate,

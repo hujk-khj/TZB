@@ -224,6 +224,7 @@ HTTP 状态码约定：`200` 成功、`400` 参数错误（含请求体不是合
   "date": "2024-12-17",
   "adherence": { "rate": 92, "taken": 46, "total": 50 },
   "duplicateWarning": {                       // 无风险时返回 null
+    "planId": "M-1200",                       // 对应服药计划 id，v1.2 新增，供“确认本次服用”直接传参
     "drug": "二甲双胍片",
     "gap": "距上次服药仅 2 小时 40 分"
   },
@@ -595,6 +596,7 @@ export interface Adherence {
 }
 
 export interface DuplicateWarning {
+  planId?: string
   drug: string
   gap: string
 }

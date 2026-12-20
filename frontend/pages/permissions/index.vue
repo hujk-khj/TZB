@@ -92,7 +92,7 @@
           <view class="list-title">无操作自动退出</view>
           <view class="list-sub">当前设置：{{ security.sessionMinutes }} 分钟</view>
         </view>
-        <view class="btn btn-ghost btn-sm" @tap="tip('可在后台策略中心统一调整')">调整</view>
+        <view class="btn btn-ghost btn-sm" @tap="editSession">调整</view>
       </view>
     </view>
 
@@ -147,6 +147,23 @@ export default {
       if (value === '读写') return 'cell-write'
       if (value === '无') return 'cell-none'
       return ''
+    },
+    editSession() {
+      const options = [15, 30, 60, 120]
+      uni.showActionSheet({
+        itemList: options.map(n => `${n} 分钟`),
+        success: res => {
+          const minutes = options[res.tapIndex]
+          if (!minutes || minutes === this.security.sessionMinutes) return
+          api.permission
+            .updateSecurity({ sessionMinutes: minutes })
+            .then(r => {
+              if (r.security) this.security = r.security
+              this.tip(r.message || '安全策略已更新')
+            })
+            .catch(err => this.tip(err.message || '安全策略更新失败'))
+        }
+      })
     },
     invite() {
       api.permission

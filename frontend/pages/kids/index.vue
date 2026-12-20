@@ -131,9 +131,12 @@ export default {
   onLoad() {
     this.loadData()
   },
+  onPullDownRefresh() {
+    this.loadData().then(() => uni.stopPullDownRefresh())
+  },
   methods: {
     loadData() {
-      api.child
+      return api.child
         .detail('C-01')
         .then(profile => {
           this.profile = profile

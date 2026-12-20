@@ -109,9 +109,12 @@ export default {
   onLoad() {
     this.loadData()
   },
+  onPullDownRefresh() {
+    this.loadData().then(() => uni.stopPullDownRefresh())
+  },
   methods: {
     loadData() {
-      api.alert
+      return api.alert
         .list()
         .then(res => {
           this.alerts = (res.list || []).map(item => ({ ...item, busy: false }))

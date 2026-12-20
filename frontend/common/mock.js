@@ -120,7 +120,7 @@ const ALERT_RULES = [
 const MEDICATION = {
   date: '2024-12-17',
   adherence: { rate: 92, taken: 46, total: 50 },
-  duplicateWarning: { drug: '二甲双胍片', gap: '距上次服药仅 2 小时 40 分' },
+  duplicateWarning: { planId: 'M-1200', drug: '二甲双胍片', gap: '距上次服药仅 2 小时 40 分' },
   plans: [
     { id: 'M-0800', time: '08:00', drug: '缬沙坦胶囊', dose: '80mg', person: '王秀兰', desc: '每日 1 次 · 晨服', status: 'taken', takenAt: '08:03' },
     { id: 'M-1200', time: '12:00', drug: '二甲双胍片', dose: '0.5g', person: '李建国', desc: '每日 2 次 · 随餐', status: 'overdue', overdue: '超时 12 分钟' },

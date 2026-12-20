@@ -2,7 +2,7 @@
   <view class="page page-tab">
     <view class="page-head">
       <view class="page-title">今日守护概览</view>
-      <view class="page-sub">12 月 17 日 · 数据同步于 {{ updatedAt }} · 覆盖 3 个自然村</view>
+      <view class="page-sub">{{ todayLabel }} · 数据同步于 {{ updatedAt }} · 覆盖 3 个自然村</view>
     </view>
 
     <view class="head-actions">
@@ -193,6 +193,10 @@ export default {
     }
   },
   computed: {
+    todayLabel() {
+      const now = new Date()
+      return `${now.getMonth() + 1} 月 ${now.getDate()} 日`
+    },
     currentSeries() {
       return this.trendMap[this.metric] || { label: '健康指数', unit: '分', color: '#0f9d8a', values: [] }
     },

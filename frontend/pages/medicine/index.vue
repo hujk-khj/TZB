@@ -151,23 +151,29 @@ export default {
   onLoad() {
     this.loadData()
   },
+  onPullDownRefresh() {
+    this.loadData().then(() => uni.stopPullDownRefresh())
+  },
   methods: {
     loadData() {
-      api.medication
+      const plansTask = api.medication
         .plans()
         .then(res => {
           this.plans = (res.plans || []).map(item => ({ ...item, reminded: false }))
           this.drugs = res.drugs || []
           this.adherence = res.adherence || { rate: 0, taken: 0, total: 0 }
           this.duplicate = res.duplicateWarning || null
+          const parts = String(res.date || '').split('-')
+          if (parts.length === 3) this.today = `${parts[1]}-${parts[2]}`
         })
         .catch(err => this.tip(err.message || '服药计划加载失败'))
-      api.medication
+      const settingsTask = api.medication
         .settings()
         .then(res => {
           this.settings = { voice: !!res.voice, family: !!res.family, stock: !!res.stock }
         })
         .catch(() => {})
+      return Promise.all([plansTask, settingsTask])
     },
     checkin(plan) {
       if (plan.status === 'taken') {
@@ -198,7 +204,7 @@ export default {
     confirmDuplicate() {
       if (!this.duplicate) return
       api.medication
-        .confirmDuplicate('M-1200', '家属确认按医嘱服用')
+        .confirmDuplicate(this.duplicate.planId || 'M-1200', '家属确认按医嘱服用')
         .then(res => {
           this.duplicate = null
           this.tip(res.message || '已报备签约医生')

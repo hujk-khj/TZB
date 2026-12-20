@@ -123,17 +123,23 @@ export default {
     }
   },
   onLoad() {
-    api.record
-      .list()
-      .then(res => {
-        this.records = res.list || []
-        if (this.records.length && !this.records.some(item => item.id === this.selectedId)) {
-          this.selectedId = this.records[0].id
-        }
-      })
-      .catch(err => this.tip(err.message || '档案加载失败'))
+    this.loadData()
+  },
+  onPullDownRefresh() {
+    this.loadData().then(() => uni.stopPullDownRefresh())
   },
   methods: {
+    loadData() {
+      return api.record
+        .list()
+        .then(res => {
+          this.records = res.list || []
+          if (this.records.length && !this.records.some(item => item.id === this.selectedId)) {
+            this.selectedId = this.records[0].id
+          }
+        })
+        .catch(err => this.tip(err.message || '档案加载失败'))
+    },
     toggle(record) {
       this.selectedId = this.selectedId === record.id ? '' : record.id
     },

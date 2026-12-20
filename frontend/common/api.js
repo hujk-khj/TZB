@@ -67,7 +67,9 @@ function request(path, options = {}) {
           return
         }
         if (res.statusCode < 200 || res.statusCode >= 300) {
-          reject(new Error(`请求失败（HTTP ${res.statusCode}）`))
+          // 优先透出后端返回的中文业务提示，而不是笼统的 HTTP 状态
+          const message = res.data && typeof res.data === 'object' && res.data.message
+          reject(new Error(message || `请求失败（HTTP ${res.statusCode}）`))
           return
         }
         const body = res.data

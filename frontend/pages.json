@@ -10,25 +10,29 @@
     {
       "path": "pages/alerts/index",
       "style": {
-        "navigationBarTitleText": "风险预警"
+        "navigationBarTitleText": "风险预警",
+        "enablePullDownRefresh": true
       }
     },
     {
       "path": "pages/medicine/index",
       "style": {
-        "navigationBarTitleText": "服药管理"
+        "navigationBarTitleText": "服药管理",
+        "enablePullDownRefresh": true
       }
     },
     {
       "path": "pages/kids/index",
       "style": {
-        "navigationBarTitleText": "儿童关怀"
+        "navigationBarTitleText": "儿童关怀",
+        "enablePullDownRefresh": true
       }
     },
     {
       "path": "pages/records/index",
       "style": {
-        "navigationBarTitleText": "健康档案"
+        "navigationBarTitleText": "健康档案",
+        "enablePullDownRefresh": true
       }
     },
     {
