@@ -1,0 +1,15 @@
+{
+  "name": "tzb-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "乡邻守护 · 后端基础服务（Express + MySQL）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/smoke.mjs"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "mysql2": "^3.11.5"
+  }
+}

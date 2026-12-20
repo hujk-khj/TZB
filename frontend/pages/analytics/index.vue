@@ -111,7 +111,7 @@
           <view class="list-title">{{ item.title }}</view>
           <view class="list-sub">{{ item.desc }}</view>
         </view>
-        <view class="btn btn-ghost btn-sm" @tap="tip('已生成随访任务，可在预警页查看')">转任务</view>
+        <view class="btn btn-ghost btn-sm" @tap="convertTask(item)">转任务</view>
       </view>
     </view>
 
@@ -162,6 +162,12 @@ export default {
       if (this.range === key) return
       this.range = key
       this.loadSummary()
+    },
+    convertTask(item) {
+      api.followup
+        .create({ title: item.title, desc: item.desc, level: item.level, source: 'analytics' })
+        .then(res => this.tip(res.message || '已生成随访任务，可在预警页查看'))
+        .catch(err => this.tip(err.message || '转任务失败'))
     },
     barHeight(value) {
       const values = this.summary.trend.values

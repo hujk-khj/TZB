@@ -74,8 +74,8 @@
         </view>
 
         <view class="card-actions">
-          <view class="btn btn-primary btn-sm" @tap.stop="tip('已向家属发送档案查看申请')">申请查看完整档案</view>
-          <view class="btn btn-ghost btn-sm" @tap.stop="tip('正在呼叫 ' + record.guardian)">联系家属</view>
+          <view class="btn btn-primary btn-sm" @tap.stop="applyAccess(record)">申请查看完整档案</view>
+          <view class="btn btn-ghost btn-sm" @tap.stop="contactGuardian(record)">联系家属</view>
         </view>
       </view>
     </view>
@@ -136,6 +136,18 @@ export default {
   methods: {
     toggle(record) {
       this.selectedId = this.selectedId === record.id ? '' : record.id
+    },
+    applyAccess(record) {
+      api.record
+        .accessRequest(record.id)
+        .then(res => this.tip(res.message || '已向家属发送档案查看申请'))
+        .catch(err => this.tip(err.message || '申请失败'))
+    },
+    contactGuardian(record) {
+      api.contact
+        .call({ scene: 'guardian', target: record.guardian, refId: record.id })
+        .then(res => this.tip(res.message || '正在呼叫 ' + record.guardian))
+        .catch(err => this.tip(err.message || '呼叫失败'))
     },
     levelText(level) {
       return { high: '高危', medium: '中危', low: '低危' }[level] || '平稳'

@@ -1,4 +1,4 @@
-# 乡邻守护 · 后端接口约定（v1.0）
+# 乡邻守护 · 后端接口约定（v1.2）
 
 > 前端工程：`THB/frontend`（uni-app / Vue3）
 > 前端接口层：[common/api.js](file:///d:/TZB/THB/frontend/common/api.js)　Mock 实现：[common/mock.js](file:///d:/TZB/THB/frontend/common/mock.js)
@@ -17,7 +17,7 @@
 | 鉴权 | 请求头 `Authorization: Bearer {token}`，登录/刷新接口除外 |
 | 字段命名 | 统一小驼峰 `camelCase` |
 | 时间格式 | 日期 `YYYY-MM-DD`，时间 `YYYY-MM-DD HH:mm` |
-| 分页 | `page`、`pageSize`，返回 `{ list, total, page, pageSize }`；当前页面数据量小，可先不分页 |
+| 分页 | 可选 `page`、`pageSize`（pageSize 1-100），目前支持 `/alerts`、`/records`、`/permissions/audit-logs`；传了分页参数时返回 `{ list, total, page, pageSize }`，不传则返回全量 `{ list, total }` |
 
 ### 1.2 统一响应结构
 
@@ -31,7 +31,7 @@
 }
 ```
 
-HTTP 状态码约定：`200` 成功、`400` 参数错误、`401` 未登录/过期、`403` 无权限、`404` 资源不存在、`500` 服务异常。
+HTTP 状态码约定：`200` 成功、`400` 参数错误（含请求体不是合法 JSON）、`401` 未登录/过期、`404` 资源不存在、`413` 请求体过大、`500` 服务异常。错误响应同样使用 `{ code, message, data: null }` 信封，`message` 为可直接展示的中文提示。
 
 ### 1.3 枚举值
 
@@ -72,6 +72,14 @@ HTTP 状态码约定：`200` 成功、`400` 参数错误、`401` 未登录/过�
 | 权限 | GET | `/permissions/matrix` | 权限矩阵与安全策略 |
 | 权限 | GET | `/permissions/audit-logs` | 审计日志 |
 | 求助 | POST | `/sos` | 一键求助 |
+| 运营 | POST | `/reports/health-weekly` | 导出健康周报（生成导出任务） |
+| 运营 | POST | `/followups` | 发起随访 / 看板建议转任务 |
+| 运营 | POST | `/contacts/call` | 呼叫签约医生 / 家属（留痕） |
+| 服药 | GET/PUT | `/medications/settings` | 读取 / 保存提醒设置 |
+| 档案 | POST | `/records/{id}/access-requests` | 申请查看完整档案 |
+| 权限 | POST | `/permissions/invites` | 邀请成员（24 小时有效） |
+| 权限 | PUT | `/permissions/security` | 更新安全策略 |
+| 权限 | POST | `/permissions/audit-logs/export` | 导出审计日志 |
 
 ---
 
@@ -757,3 +765,146 @@ export interface SosPayload {
 3. 预警、服药等写操作建议返回 `message`，前端会直接以 Toast 展示。
 4. 所有列表接口请保证 `list` 字段存在（允许空数组），避免前端空态判断异常。
 5. 若后端使用 `{ code, message, data }` 以外的结构（如直接返回对象），前端也能兼容，但推荐统一信封。
+
+---
+
+## 六、v1.1 补充接口（原前端占位按钮）
+
+> 以下接口把前端原先仅本地 Toast 的按钮落到了后端与数据库，请求/响应风格与上文一致。
+
+### 6.1 导出健康周报
+
+`POST /reports/health-weekly`（无请求体）
+
+```jsonc
+{ "ticket": "RPT-1765930000000", "type": "health_weekly", "status": "queued", "message": "健康周报正在生成，稍后推送到家属端" }
+```
+
+### 6.2 发起随访 / 看板建议转任务
+
+`POST /followups`
+
+```jsonc
+{ "title": "入户随访", "desc": "", "level": "", "source": "dashboard" }   // title/desc/level 可省略
+```
+
+```jsonc
+{ "id": "FU-1765930000000", "title": "入户随访", "status": "pending", "message": "已创建随访任务，等待网格员接单" }
+```
+
+> `source=analytics`（看板“转任务”）时 `message` 返回「已生成随访任务，可在预警页查看」。
+
+### 6.3 呼叫签约医生 / 家属
+
+`POST /contacts/call`
+
+```jsonc
+{ "scene": "doctor", "target": "陈医生", "refId": "R-001" }   // scene: doctor | guardian，refId 可选
+```
+
+```jsonc
+{ "id": "CALL-1765930000000", "scene": "doctor", "target": "陈医生", "status": "calling", "message": "正在呼叫签约医生 陈医生" }
+```
+
+### 6.4 服药提醒设置
+
+`GET /medications/settings`
+
+```jsonc
+{ "voice": true, "family": true, "stock": true }
+```
+
+`PUT /medications/settings`（部分字段更新）
+
+```jsonc
+{ "voice": false }
+```
+
+```jsonc
+{ "voice": false, "family": true, "stock": true, "message": "设置已保存" }
+```
+
+### 6.5 申请查看完整档案
+
+`POST /records/{id}/access-requests`（无请求体）
+
+```jsonc
+{ "id": "AR-1765930000000", "recordId": "R-001", "status": "pending", "message": "已向家属发送档案查看申请" }
+```
+
+### 6.6 邀请成员
+
+`POST /permissions/invites`
+
+```jsonc
+{ "role": "family" }   // role: admin | doctor | grid | family，可省略默认 family
+```
+
+```jsonc
+{ "code": "INV-AB12CD", "role": "family", "expiresAt": "2024-12-18 20:00", "message": "已生成邀请链接，有效期 24 小时" }
+```
+
+### 6.7 更新安全策略
+
+`PUT /permissions/security`（部分字段更新）
+
+```jsonc
+{ "watermark": false, "sessionMinutes": 30 }   // sessionMinutes 为 5-480 的整数
+```
+
+```jsonc
+{ "security": { "twoFactor": true, "sessionMinutes": 30, "watermark": false, "maskPhone": true }, "message": "安全策略已更新" }
+```
+
+### 6.8 导出审计日志
+
+`POST /permissions/audit-logs/export`（无请求体）
+
+```jsonc
+{ "ticket": "AUD-1765930000000", "type": "audit_logs", "status": "queued", "message": "审计日志导出任务已提交" }
+```
+
+---
+
+## 七、v1.2 接口治理约定
+
+在不改变已有成功返回结构的前提下，后端统一加强了入参校验与可观测性（前端已按原结构调用，无需改动）：
+
+### 7.1 分页
+
+`GET /alerts`、`GET /records`、`GET /permissions/audit-logs` 支持可选分页：
+
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| page | number | 页码，从 1 开始，默认 1 |
+| pageSize | number | 每页条数，1-100，默认 20 |
+
+- 传了任一参数即启用分页，响应 `data` 变为 `{ list, total, page, pageSize }`（`/alerts` 仍同时返回 `rules`）。
+- 都不传时行为同 v1.1：返回全量列表 + `total`，不含 `page` / `pageSize`。
+- 越界、非整数（如 `pageSize=0`、`page=abc`）返回 400。
+
+### 7.2 入参校验（统一 400 + 中文 message）
+
+| 接口 / 参数 | 规则 |
+| --- | --- |
+| `/dashboard/trend?metric=` | `health` / `medication` / `active`，缺省 `health` |
+| `/dashboard/trend?days=` | 1-90 的整数，缺省 7（values 不足 days 时返回现有全部点位） |
+| `/alerts?level=` | `all` / `high` / `medium` / `low`，缺省 `all` |
+| `/records?level=` | `high` / `medium` / `low` |
+| `/records?keyword=` | 字符串，长度不超过 50 字 |
+| `/medications/plans?date=` | 有效日期 `YYYY-MM-DD` |
+| `/analytics/summary?range=` | `7d` / `30d` / `90d` |
+| 请求体 | 必须是 JSON 对象；非法 JSON 返回 400「请求体不是合法的 JSON」；超过 1MB 返回 413 |
+| 字符串字段 | 校验类型与长度（`remark` / `reason` / `desc` ≤ 255，`title` ≤ 128，`target` ≤ 64，`source` ≤ 32）；类型不符返回 400 |
+| `PUT /medications/settings` | 字段必须为布尔值；至少提供 `voice` / `family` / `stock` 之一 |
+| `PUT /permissions/security` | `twoFactor` / `watermark` / `maskPhone` 必须为布尔值，`sessionMinutes` 为 5-480 的整数；至少提供一个字段 |
+| `POST /followups` | `level` 缺省或 `high` / `medium` / `low` |
+| `POST /contacts/call` | `scene` 为 `doctor` / `guardian`；`target` 必填 |
+| `POST /permissions/invites` | `role` 缺省 `family`，可为 `admin` / `doctor` / `grid` / `family` |
+
+### 7.3 可观测与运维
+
+- 每个请求输出访问日志：`[api] METHOD URL STATUS 耗时ms`。
+- 错误中间件统一信封：400 参数错误 / 404 接口不存在 / 413 请求体过大 / 500 服务异常。
+- 支持 SIGTERM / SIGINT 优雅退出（关闭 HTTP 服务并释放连接池），`docker compose stop` 不再硬杀。
+- 回归测试：`cd backend && npm test`（零依赖，76 条断言，见 `backend/test/smoke.mjs`）。

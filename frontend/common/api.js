@@ -113,7 +113,9 @@ const api = {
     plans: date => request('/medications/plans', { params: date ? { date } : {} }),
     checkin: id => request(`/medications/${id}/checkin`, { method: 'POST' }),
     remind: id => request(`/medications/${id}/remind`, { method: 'POST' }),
-    confirmDuplicate: (id, reason = '') => request(`/medications/${id}/duplicate-confirm`, { method: 'POST', data: { reason } })
+    confirmDuplicate: (id, reason = '') => request(`/medications/${id}/duplicate-confirm`, { method: 'POST', data: { reason } }),
+    settings: () => request('/medications/settings'),
+    saveSettings: payload => request('/medications/settings', { method: 'PUT', data: payload })
   },
 
   // 四、分人群关怀（留守儿童）
@@ -126,7 +128,8 @@ const api = {
   // 五、健康档案
   record: {
     list: (params = {}) => request('/records', { params }),
-    detail: id => request(`/records/${id}`)
+    detail: id => request(`/records/${id}`),
+    accessRequest: id => request(`/records/${id}/access-requests`, { method: 'POST' })
   },
 
   // 六、统计与趋势看板
@@ -138,12 +141,26 @@ const api = {
   permission: {
     roles: () => request('/permissions/roles'),
     matrix: () => request('/permissions/matrix'),
-    auditLogs: () => request('/permissions/audit-logs')
+    auditLogs: () => request('/permissions/audit-logs'),
+    invite: payload => request('/permissions/invites', { method: 'POST', data: payload }),
+    updateSecurity: payload => request('/permissions/security', { method: 'PUT', data: payload }),
+    exportAudit: () => request('/permissions/audit-logs/export', { method: 'POST' })
   },
 
   // 八、一键求助
   sos: {
     trigger: payload => request('/sos', { method: 'POST', data: payload })
+  },
+
+  // 九、运营动作（周报 / 随访 / 呼叫）
+  report: {
+    weekly: () => request('/reports/health-weekly', { method: 'POST' })
+  },
+  followup: {
+    create: payload => request('/followups', { method: 'POST', data: payload })
+  },
+  contact: {
+    call: payload => request('/contacts/call', { method: 'POST', data: payload })
   }
 }
 

@@ -305,6 +305,14 @@ const PERMISSIONS = {
   }
 }
 
+// ---------------- 运营动作（本地状态，模拟持久化） ----------------
+const MED_SETTINGS = { voice: true, family: true, stock: true }
+
+function formatDateTime(date) {
+  const pad = n => String(n).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`
+}
+
 // ---------------- 路由分发 ----------------
 function route({ method, path, query, data }) {
   const [purePath] = path.split('?')
@@ -361,6 +369,61 @@ function route({ method, path, query, data }) {
   // 一键求助
   if (purePath === '/sos' && method === 'POST') {
     return { ticket: 'SOS-' + Date.now(), status: 'created', message: '求助已发出，正在同步家属与村委值班室' }
+  }
+
+  // ---------------- 运营动作（v1.1） ----------------
+  if (purePath === '/reports/health-weekly' && method === 'POST') {
+    return { ticket: 'RPT-' + Date.now(), type: 'health_weekly', status: 'queued', message: '健康周报正在生成，稍后推送到家属端' }
+  }
+  if (purePath === '/followups' && method === 'POST') {
+    const source = data.source || 'dashboard'
+    return {
+      id: 'FU-' + Date.now(),
+      title: data.title || '常规随访',
+      status: 'pending',
+      message: source === 'analytics' ? '已生成随访任务，可在预警页查看' : '已创建随访任务，等待网格员接单'
+    }
+  }
+  if (purePath === '/contacts/call' && method === 'POST') {
+    const target = data.target || ''
+    return {
+      id: 'CALL-' + Date.now(),
+      scene: data.scene,
+      target,
+      status: 'calling',
+      message: data.scene === 'doctor' ? `正在呼叫签约医生 ${target}` : `正在呼叫 ${target}`
+    }
+  }
+  if (purePath === '/medications/settings' && method === 'GET') {
+    return { voice: MED_SETTINGS.voice, family: MED_SETTINGS.family, stock: MED_SETTINGS.stock }
+  }
+  if (purePath === '/medications/settings' && method === 'PUT') {
+    ;['voice', 'family', 'stock'].forEach(key => {
+      if (typeof data[key] === 'boolean') MED_SETTINGS[key] = data[key]
+    })
+    return { voice: MED_SETTINGS.voice, family: MED_SETTINGS.family, stock: MED_SETTINGS.stock, message: '设置已保存' }
+  }
+  if (/^\/records\/[^/]+\/access-requests$/.test(purePath) && method === 'POST') {
+    return { id: 'AR-' + Date.now(), recordId: purePath.split('/')[2], status: 'pending', message: '已向家属发送档案查看申请' }
+  }
+  if (purePath === '/permissions/invites' && method === 'POST') {
+    const role = data.role || 'family'
+    return {
+      code: 'INV-' + Math.random().toString(36).slice(2, 8).toUpperCase(),
+      role,
+      expiresAt: formatDateTime(new Date(Date.now() + 24 * 3600 * 1000)),
+      message: '已生成邀请链接，有效期 24 小时'
+    }
+  }
+  if (purePath === '/permissions/security' && method === 'PUT') {
+    ;['twoFactor', 'watermark', 'maskPhone'].forEach(key => {
+      if (typeof data[key] === 'boolean') PERMISSIONS.security[key] = data[key]
+    })
+    if (typeof data.sessionMinutes === 'number') PERMISSIONS.security.sessionMinutes = data.sessionMinutes
+    return { security: PERMISSIONS.security, message: '安全策略已更新' }
+  }
+  if (purePath === '/permissions/audit-logs/export' && method === 'POST') {
+    return { ticket: 'AUD-' + Date.now(), type: 'audit_logs', status: 'queued', message: '审计日志导出任务已提交' }
   }
 
   return null

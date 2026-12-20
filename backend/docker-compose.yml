@@ -1,0 +1,45 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: tzb-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root123456
+      MYSQL_DATABASE: tzb_care
+      MYSQL_USER: tzb
+      MYSQL_PASSWORD: tzb123456
+      TZ: Asia/Shanghai
+    ports:
+      - "3307:3306"   # 宿主机 3306 被本机 MySQL 占用，这里映射到 3307
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot123456"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+
+  api:
+    build: .
+    container_name: tzb-api
+    restart: unless-stopped
+    environment:
+      PORT: 8080
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: tzb
+      DB_PASSWORD: tzb123456
+      DB_NAME: tzb_care
+      TZ: Asia/Shanghai
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  mysql_data:

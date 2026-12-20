@@ -6,8 +6,8 @@
     </view>
 
     <view class="head-actions">
-      <view class="btn btn-ghost" @tap="tip('健康周报正在生成，稍后推送到家属端')">导出健康周报</view>
-      <view class="btn btn-primary" @tap="tip('已创建随访任务，等待网格员接单')">发起随访</view>
+      <view class="btn btn-ghost" @tap="exportWeekly">导出健康周报</view>
+      <view class="btn btn-primary" @tap="createFollowup">发起随访</view>
     </view>
 
     <!-- 核心指标 -->
@@ -257,6 +257,17 @@ export default {
     },
     levelTag(level) {
       return { high: 'tag-danger', medium: 'tag-warn', low: 'tag-info' }[level] || 'tag-soft'
+    },
+    tryDo(promise, fallbackMessage) {
+      return promise
+        .then(res => this.tip((res && res.message) || fallbackMessage))
+        .catch(err => this.tip(err.message || '操作失败'))
+    },
+    exportWeekly() {
+      this.tryDo(api.report.weekly(), '健康周报正在生成，稍后推送到家属端')
+    },
+    createFollowup() {
+      this.tryDo(api.followup.create({ title: '入户随访', source: 'dashboard' }), '已创建随访任务，等待网格员接单')
     },
     checkin(plan) {
       api.medication

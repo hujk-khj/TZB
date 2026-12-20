@@ -162,6 +162,12 @@ export default {
           this.duplicate = res.duplicateWarning || null
         })
         .catch(err => this.tip(err.message || '服药计划加载失败'))
+      api.medication
+        .settings()
+        .then(res => {
+          this.settings = { voice: !!res.voice, family: !!res.family, stock: !!res.stock }
+        })
+        .catch(() => {})
     },
     checkin(plan) {
       if (plan.status === 'taken') {
@@ -200,11 +206,25 @@ export default {
         .catch(err => this.tip(err.message || '操作失败'))
     },
     contactDoctor() {
-      this.tip('正在呼叫签约医生 陈医生…')
+      api.contact
+        .call({ scene: 'doctor', target: '陈医生' })
+        .then(res => this.tip(res.message || '正在呼叫签约医生 陈医生…'))
+        .catch(err => this.tip(err.message || '呼叫失败'))
     },
     toggle(key, event) {
-      this.settings[key] = event.detail.value
-      this.tip('设置已保存')
+      const value = event.detail.value
+      const prev = this.settings[key]
+      this.settings[key] = value
+      api.medication
+        .saveSettings({ [key]: value })
+        .then(res => {
+          this.settings = { voice: !!res.voice, family: !!res.family, stock: !!res.stock }
+          this.tip(res.message || '设置已保存')
+        })
+        .catch(err => {
+          this.settings[key] = prev
+          this.tip(err.message || '设置保存失败')
+        })
     },
     drugPercent(drug) {
       return Math.min(Math.round((drug.remain / 30) * 100), 100)

@@ -27,7 +27,7 @@
           <view class="card-title">成员列表</view>
           <view class="card-sub">按最小必要原则授权，离岗自动回收</view>
         </view>
-        <text class="link" @tap="tip('已生成邀请链接，有效期 24 小时')">邀请成员</text>
+        <text class="link" @tap="invite">邀请成员</text>
       </view>
       <view class="list-item" v-for="member in members" :key="member.name">
         <view class="avatar">{{ member.name.substring(0, 1) }}</view>
@@ -108,7 +108,7 @@
         </view>
         <text class="audit-time">{{ log.time }}</text>
       </view>
-      <view class="btn btn-ghost btn-block" @tap="tip('审计日志导出任务已提交')">导出审计日志</view>
+      <view class="btn btn-ghost btn-block" @tap="exportAudit">导出审计日志</view>
     </view>
 
     <sos-button :offset="40" />
@@ -148,9 +148,32 @@ export default {
       if (value === '无') return 'cell-none'
       return ''
     },
+    invite() {
+      api.permission
+        .invite({ role: 'family' })
+        .then(res => this.tip(res.message || '已生成邀请链接，有效期 24 小时'))
+        .catch(err => this.tip(err.message || '邀请失败'))
+    },
+    exportAudit() {
+      api.permission
+        .exportAudit()
+        .then(res => this.tip(res.message || '审计日志导出任务已提交'))
+        .catch(err => this.tip(err.message || '提交失败'))
+    },
     toggle(key, event) {
-      this.security[key] = event.detail.value
-      this.tip('安全策略已更新')
+      const value = event.detail.value
+      const prev = this.security[key]
+      this.security[key] = value
+      api.permission
+        .updateSecurity({ [key]: value })
+        .then(res => {
+          if (res.security) this.security = res.security
+          this.tip(res.message || '安全策略已更新')
+        })
+        .catch(err => {
+          this.security[key] = prev
+          this.tip(err.message || '安全策略更新失败')
+        })
     },
     tip(message) {
       uni.showToast({ title: message, icon: 'none', duration: 2000 })
